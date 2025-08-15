@@ -1,0 +1,235 @@
+tools:
+  # ========================================
+  # ADVANCED TOOLS - Sophisticated examples with advanced features
+  # ========================================
+
+  # ========================================
+  # ADVANCED HTTP TOOLS
+  # ========================================
+
+  - id: github_api_user
+    type: http
+    name: "GitHub API User Info"
+    description: "Get GitHub user information with authentication"
+    method: GET
+    url: "https://api.github.com/users/{{input.username}}"
+    headers:
+      Authorization: "Bearer {{env.GITHUB_TOKEN}}"
+      Accept: "application/vnd.github.v3+json"
+      User-Agent: "MCPixy/1.0"
+    timeout: 30
+    retries: 3
+    input_schema:
+      type: object
+      properties:
+        username:
+          type: string
+          description: "GitHub username to look up"
+          example: "octocat"
+      required: [username]
+
+  - id: weather_api
+    type: http
+    name: "Weather API"
+    description: "Get weather information for a city using OpenWeatherMap API"
+    method: GET
+    url: "https://api.openweathermap.org/data/2.5/weather"
+    headers:
+      Accept: "application/json"
+    query_params:
+      q: "{{input.city}}"
+      appid: "{{env.OPENWEATHER_API_KEY}}"
+      units: "{{input.units}}"
+    timeout: 30
+    retries: 2
+    input_schema:
+      type: object
+      properties:
+        city:
+          type: string
+          description: "City name to get weather for"
+          example: "London"
+        units:
+          type: string
+          description: "Temperature units (metric, imperial, kelvin)"
+          enum: ["metric", "imperial", "kelvin"]
+          default: "metric"
+      required: [city]
+
+  # ========================================
+  # ADVANCED WEB SCRAPING TOOLS
+  # ========================================
+
+  - id: scrape_article_markdown
+    type: web
+    name: "Article to Markdown"
+    description: "Convert web articles to clean Markdown format"
+    method: GET
+    url: "{{input.url}}"
+    scrape_strategy: markdown
+    user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    javascript: true
+    timeout: 45
+    retries: 2
+    wait_time: 2000
+    input_schema:
+      type: object
+      properties:
+        url:
+          type: string
+          description: "URL of the article to convert to markdown"
+          example: "https://example.com/article"
+      required: [url]
+
+  - id: scrape_reddit_posts
+    type: web
+    name: "Reddit Posts Scraper"
+    description: "Scrape posts from a specific Reddit subreddit"
+    method: GET
+    url: "https://www.reddit.com/r/{{input.subreddit}}/hot.json"
+    scrape_strategy: selector:.Post
+    user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    javascript: true
+    timeout: 30
+    retries: 2
+    input_schema:
+      type: object
+      properties:
+        subreddit:
+          type: string
+          description: "Subreddit name to scrape"
+          example: "programming"
+      required: [subreddit]
+
+  # ========================================
+  # ADVANCED CLI TOOLS
+  # ========================================
+
+  - id: database_health_check
+    type: cli
+    name: "Database Health Check"
+    description: "Check database connection and basic health metrics"
+    command: |
+      echo "=== Database Health Check ==="
+      echo "Timestamp: $(date)"
+      echo "---"
+
+      # Check PostgreSQL if available
+      if command -v psql &> /dev/null; then
+        echo "PostgreSQL: Available"
+        if [ -n "$PGPASSWORD" ] && [ -n "$PGHOST" ]; then
+          echo "Connection: Testing..."
+          timeout 5 psql -h "$PGHOST" -U "$PGUSER" -d "$PGDATABASE" -c "SELECT version();" 2>/dev/null && echo "Status: Connected" || echo "Status: Connection failed"
+        else
+          echo "Connection: Environment variables not set"
+        fi
+      else
+        echo "PostgreSQL: Not installed"
+      fi
+
+      echo "---"
+
+      # Check MySQL if available
+      if command -v mysql &> /dev/null; then
+        echo "MySQL: Available"
+        if [ -n "$MYSQL_PWD" ] && [ -n "$MYSQL_HOST" ]; then
+          echo "Connection: Testing..."
+          timeout 5 mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" -p"$MYSQL_PWD" -e "SELECT VERSION();" 2>/dev/null && echo "Status: Connected" || echo "Status: Connection failed"
+        else
+          echo "Connection: Environment variables not set"
+        fi
+      else
+        echo "MySQL: Not installed"
+      fi
+
+      echo "---"
+      echo "Check completed"
+    input_schema:
+      type: object
+      properties: {}
+      required: []
+
+  - id: system_monitoring
+    type: cli
+    name: "System Monitoring"
+    description: "Comprehensive system monitoring and health check"
+    command: |
+      echo "=== System Monitoring Report ==="
+      echo "Timestamp: $(date)"
+      echo "---"
+
+      # CPU and Memory
+      echo "CPU Usage:"
+      top -bn1 | grep "Cpu(s)" | awk '{print $2}' | awk -F'%' '{print $1}'
+      echo "Memory Usage:"
+      free -h | grep "Mem:" | awk '{print $3 "/" $2 " (" $3/$2*100.0 "%)"}'
+
+      echo "---"
+
+      # Disk Usage
+      echo "Disk Usage:"
+      df -h | grep -E '^/dev/' | awk '{print $6 ": " $5 " (" $3 "/" $2 ")"}'
+
+      echo "---"
+
+      # Network
+      echo "Network Interfaces:"
+      ip -brief addr show | grep -E '^[a-z]' | awk '{print $1 ": " $3}'
+
+      echo "---"
+
+      # Load Average
+      echo "Load Average:"
+      uptime | awk -F'load average:' '{print $2}'
+
+      echo "---"
+      echo "Report completed"
+    input_schema:
+      type: object
+      properties: {}
+      required: []
+
+  - id: log_analyzer
+    type: cli
+    name: "Log Analyzer"
+    description: "Analyze log files for patterns and errors"
+    command: |
+      echo "=== Log Analysis Report ==="
+      echo "File: {{input.log_file}}"
+      echo "Pattern: {{input.pattern}}"
+      echo "---"
+
+      if [ -f "{{input.log_file}}" ]; then
+        echo "File exists, analyzing..."
+        echo "Total lines: $(wc -l < "{{input.log_file}}")"
+        echo "---"
+        
+        if [ -n "{{input.pattern}}" ]; then
+          echo "Lines matching '{{input.pattern}}':"
+          grep -c "{{input.pattern}}" "{{input.log_file}}" || echo "0"
+          echo "---"
+          echo "Sample matching lines:"
+          grep "{{input.pattern}}" "{{input.log_file}}" | head -10
+        else
+          echo "No pattern specified, showing last 20 lines:"
+          tail -20 "{{input.log_file}}"
+        fi
+      else
+        echo "Error: Log file not found"
+        exit 1
+      fi
+
+      echo "---"
+      echo "Analysis completed"
+    input_schema:
+      type: object
+      properties:
+        log_file:
+          type: string
+          description: "Path to the log file to analyze"
+          example: "/var/log/syslog"
+        pattern:
+          type: string
+          description: "Pattern to search for in logs (optional)"
+          example: "ERROR"
+      required: [log_file]

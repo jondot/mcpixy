@@ -1,0 +1,6 @@
+# Rust
+target/
+Cargo.lock
+node_modules/
+.next/
+website/

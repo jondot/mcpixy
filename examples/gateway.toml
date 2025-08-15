@@ -1,0 +1,17 @@
+[general]
+port = 3033        # Default port for MCPixy gateway
+log_level = "info"
+
+[tools]
+dir = "./tools"
+
+[auth]
+mode = "none"
+algorithm = "HS256"
+secret = "supersecret"
+jwks_uri = ""
+
+[features]
+enable_cli = true
+enable_audit = true
+enable_ui = true

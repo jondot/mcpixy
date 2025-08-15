@@ -1,0 +1,163 @@
+tools:
+  # ========================================
+  # CORE TOOLS - Essential examples for each type
+  # ========================================
+
+  # ========================================
+  # HTTP TOOLS
+  # ========================================
+
+  - id: http_get_example
+    type: http
+    name: "HTTP GET Example"
+    description: "Simple GET request to any URL with custom headers"
+    method: GET
+    url: "{{input.url}}"
+    headers:
+      User-Agent: "MCPixy/1.0"
+      Accept: "application/json"
+    timeout: 30
+    retries: 2
+    input_schema:
+      type: object
+      properties:
+        url:
+          type: string
+          description: "URL to make GET request to"
+          example: "https://api.github.com/users/octocat"
+      required: [url]
+
+  - id: http_post_example
+    type: http
+    name: "HTTP POST Example"
+    description: "POST request with JSON body and authentication"
+    method: POST
+    url: "{{input.url}}"
+    headers:
+      Content-Type: "application/json"
+      Authorization: "Bearer {{env.API_KEY}}"
+    body_template:
+      name: "{{input.name}}"
+      email: "{{input.email}}"
+      message: "{{input.message}}"
+    timeout: 30
+    retries: 2
+    input_schema:
+      type: object
+      properties:
+        url:
+          type: string
+          description: "URL to make POST request to"
+        name:
+          type: string
+          description: "Name for the request"
+        email:
+          type: string
+          description: "Email address"
+        message:
+          type: string
+          description: "Message content"
+      required: [url, name, email, message]
+
+  # ========================================
+  # WEB SCRAPING TOOLS
+  # ========================================
+
+  - id: scrape_wikipedia
+    type: web
+    name: "Wikipedia Scraper"
+    description: "Search and scrape Wikipedia articles as Markdown"
+    method: GET
+    url: "https://en.wikipedia.org/wiki/{{input.query}}"
+    scrape_strategy: markdown:div#content
+    user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    javascript: false
+    timeout: 30
+    retries: 2
+    input_schema:
+      type: object
+      properties:
+        query:
+          type: string
+          description: "Wikipedia article title to search for"
+          example: "Python_(programming_language)"
+      required: [query]
+
+  - id: scrape_github_trending
+    type: web
+    name: "GitHub Trending"
+    description: "Scrape GitHub trending repositories"
+    method: GET
+    url: "https://github.com/trending?since={{input.period}}"
+    scrape_strategy: selector:article.Box-row
+    user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    javascript: false
+    timeout: 30
+    retries: 2
+    input_schema:
+      type: object
+      properties:
+        period:
+          type: string
+          description: "Time period (daily, weekly, monthly)"
+          enum: ["daily", "weekly", "monthly"]
+          default: "daily"
+      required: []
+
+  # ========================================
+  # CLI TOOLS
+  # ========================================
+
+  - id: list_files
+    type: cli
+    name: "List Files"
+    description: "List files in a directory with detailed information"
+    command: "ls -la {{input.directory}}"
+    input_schema:
+      type: object
+      properties:
+        directory:
+          type: string
+          description: "Directory to list files from"
+          default: "."
+          example: "/tmp"
+      required: []
+
+  - id: system_info
+    type: cli
+    name: "System Information"
+    description: "Get basic system information"
+    command: "uname -a && echo '---' && uptime && echo '---' && df -h"
+    input_schema:
+      type: object
+      properties: {}
+      required: []
+
+  - id: disk_usage
+    type: cli
+    name: "Disk Usage"
+    description: "Check disk usage for a directory"
+    command: "du -sh {{input.directory}}"
+    input_schema:
+      type: object
+      properties:
+        directory:
+          type: string
+          description: "Directory to check disk usage for"
+          default: "."
+          example: "/var/log"
+      required: []
+
+  - id: process_search
+    type: cli
+    name: "Process Search"
+    description: "Search for running processes by name pattern"
+    command: "ps aux | grep -i '{{input.pattern}}' | grep -v grep"
+    input_schema:
+      type: object
+      properties:
+        pattern:
+          type: string
+          description: "Process name pattern to search for"
+          example: "python"
+      required: [pattern]
